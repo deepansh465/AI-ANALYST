@@ -6,6 +6,28 @@ AI Analyst enables users to upload documents and datasets, ask questions in natu
 
 ---
 
+---
+
+# 📸 Application Preview
+
+## 🏠 Home Dashboard
+
+![Home](assets/home.png)
+
+---
+
+## 📂 Upload & Process Documents
+
+![Upload](assets/upload.png)
+
+---
+
+## 💬 AI Chat & Question Answering
+
+![Chat](assets/chat.png)
+
+---
+
 # ✨ Features
 
 ## 📄 Multi-Document RAG
