@@ -51,7 +51,7 @@ def create_ai_analyst():
     vector_store = create_vector_store(chunks)
 
     # Create Retriever
-    retriever = create_retriever(vector_store)
+    retriever = create_retriever(vector_store, chunks)
     initialize_report_retriever(retriever)
 
     # Create LLM

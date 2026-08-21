@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
 import os
+
 from data_analysis.llm_manager import initialize_llm
 from agent import create_agent
 from tools.export_report_tool import export_report_tool
@@ -23,7 +24,6 @@ from tools.analyst_tool import (
     action_items_tool,
 )
 
-# NEW IMPORT
 from tools.comparison_tool import create_comparison_tool
 
 from data_analysis.data_analysis_tool import data_analysis_tool
@@ -32,6 +32,7 @@ from LOADER.docsloader import DocumentLoader
 from text_splitter import split_documents
 from vectordb import create_vector_store
 from retriever import create_retriever
+from hyde import HyDE
 
 from analysis_engine import initialize_engine
 
@@ -49,8 +50,11 @@ documents = loader.load("data")
 
 print(f"Loaded {len(documents)} documents")
 
+
+# Load DataFrames
 manager.load_data("data")
 print(manager.get_all_dataframes().keys())
+
 
 # Split Documents
 chunks = split_documents(documents)
@@ -62,16 +66,28 @@ print(f"Created {len(chunks)} chunks")
 vector_store = create_vector_store(chunks)
 
 
-# Create Retriever
-retriever = create_retriever(vector_store)
-initialize_report_retriever(retriever)
-
 # Create LLM
 llm = ChatOpenAI(
     model="gpt-4.1-mini",
     temperature=0
 )
+
+
+# Initialize HyDE
+hyde = HyDE(llm)
+
 initialize_llm(llm)
+
+
+# Create Hybrid + Reranker + HyDE Retriever
+retriever = create_retriever(
+    vector_store,
+    chunks,
+    hyde
+)
+
+initialize_report_retriever(retriever)
+
 
 # Initialize Analysis Engine
 initialize_engine(
@@ -82,13 +98,15 @@ initialize_engine(
 
 # Create Tools
 document_tool = create_document_tool(retriever)
+
 web_tool = create_web_search_tool()
 
-# NEW TOOL
+
 comparison_tool = create_comparison_tool(
     llm,
     retriever
 )
+
 
 tools = [
     document_tool,
@@ -104,7 +122,7 @@ tools = [
     action_items_tool,
 
     executive_report_tool,
-    export_report_tool,   # <-- Add this line
+    export_report_tool,
 
     dataframe_info_tool,
     data_analysis_tool,
@@ -113,11 +131,13 @@ tools = [
     web_tool
 ]
 
+
 # Create Agent
 agent = create_agent(
     llm,
     tools
 )
+
 
 print("\n==============================")
 print("      AI Analyst Ready")
@@ -135,6 +155,7 @@ while True:
         break
 
     try:
+
         response = agent.invoke(
             {
                 "input": question
@@ -145,4 +166,5 @@ while True:
         print(response["output"])
 
     except Exception as e:
+
         print(f"\nError: {e}")
